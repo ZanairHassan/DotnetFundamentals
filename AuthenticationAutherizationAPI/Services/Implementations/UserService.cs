@@ -36,8 +36,6 @@ public class UserService : IUserService
                 LockoutEnabled = user.LockoutEnabled
             });
 
-        Console.WriteLine(query.ToQueryString());
-
         return await query.ToListAsync();
     }
 

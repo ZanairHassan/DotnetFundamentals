@@ -32,7 +32,7 @@ public class ProductService : IProductService
                  StockQuantity = p.StockQuantity,
                  TenantId = p.TenantId
              });
-        Console.WriteLine(query.ToQueryString());
+
         return await query.ToListAsync();
     }
     public async Task<ProductResponse?> GetProductByIdAsync(int id)
@@ -48,8 +48,6 @@ public class ProductService : IProductService
                 StockQuantity = p.StockQuantity,
                 TenantId = p.TenantId
             });
-
-        Console.WriteLine(query.ToQueryString());
 
         return await query.FirstOrDefaultAsync();
     }
@@ -192,8 +190,6 @@ public class ProductService : IProductService
                 TenantName = p.Tenant.Name,
                 TenantKey = p.Tenant.TenantKey
             });
-
-        Console.WriteLine(query.ToQueryString());
 
         return await query.FirstOrDefaultAsync();
     }

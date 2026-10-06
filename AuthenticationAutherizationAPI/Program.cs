@@ -30,8 +30,11 @@ builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseSqlServer(
         builder.Configuration.GetConnectionString("DB_Connection"));
 
-    options.EnableSensitiveDataLogging();
-    options.EnableDetailedErrors();
+    if (builder.Environment.IsDevelopment())
+    {
+        options.EnableSensitiveDataLogging();
+        options.EnableDetailedErrors();
+    }
 });
 
 builder.Services.AddIdentity<ApplicationUser, ApplicationRole>()
