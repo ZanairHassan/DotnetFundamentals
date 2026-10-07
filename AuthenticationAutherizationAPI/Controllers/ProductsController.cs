@@ -8,7 +8,8 @@ using Microsoft.EntityFrameworkCore;
 namespace AuthenticationAutherizationAPI.Controllers;
 
 [ApiController]
-[Route("api/[controller]")]
+[ApiVersion("1")]
+[Route("api/v{version:apiVersion}/[controller]")]
 [Authorize(Roles = "Manager")]
 public class ProductsController : ControllerBase
 {
