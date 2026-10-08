@@ -52,6 +52,7 @@ builder.Services.AddIdentity<ApplicationUser, ApplicationRole>()
     .AddDefaultTokenProviders();
 
 builder.Services.Configure<SmtpSettings>(builder.Configuration.GetSection("Smtp"));
+builder.Services.Configure<StripeSettings>(builder.Configuration.GetSection("Stripe"));
 
 #region JWT Authentication
 
@@ -116,6 +117,7 @@ builder.Services.AddScoped<IMfaService, MfaService>();
 builder.Services.AddScoped<IProductService, ProductService>();
 builder.Services.AddScoped<ITenantContext, TenantContext>(); 
 builder.Services.AddScoped<ITenantService, TenantService>();
+builder.Services.AddScoped<IPaymentService, StripePaymentService>();
 #endregion
 var app = builder.Build();
 

@@ -352,6 +352,21 @@ Source Code Repository for Intern 1
 - Configured ASP.NET Core API versioning with v1 as the default version,
 - Including support for unspecified versions and API version reporting, and applied versioned routing to the Products controller using api/v{version}/[controller].
 
+## 113. External service integration
+- Integrated Stripe payment gateway via Stripe.net (`IPaymentService`, `StripePaymentService`) aligning with the architecture and workflow proven in `StripePaymentSystem#10`.
+- Implemented full payment lifecycle APIs:
+  - Customer management (`CreateCustomerAsync`)
+  - Product catalog creation (`CreateProductAsync`)
+  - Price setup (`CreatePriceAsync`)
+  - Payment method attachment and setting as default for customer (`CreatePaymentMethodAsync` via card tokens like `tok_visa`)
+  - PaymentIntent creation tied to customer with attached payment method (`CreatePaymentIntentAsync`)
+  - PaymentIntent confirmation (`ConfirmPaymentIntentAsync`)
+  - Status retrieval (`GetPaymentIntentStatusAsync`)
+  - Refund processing by latest charge ID (`RefundPaymentAsync`)
+  - Transaction history tracking (`GetTransactionsAsync`)
+- Configured and validated SMTP email dispatch service (`IEmailSender`, `SmtpEmailSender`) with health check and dispatch endpoints.
+- Exposed RESTful endpoints in `PaymentsController` and `EmailsController` with API versioning (`api/v1/payments`, `api/v1/emails`).
+
 ## Collaborate with team
 
 - [Create a new merge request](https://gitlab.vteamslabs.com/dotnet/trainings/cmintern1/-/merge_requests/1)(on child branch 02---First-Console-Application -16-07-2026)
@@ -403,6 +418,7 @@ Source Code Repository for Intern 1
 - [Create a new merge request](https://gitlab.vteamslabs.com/dotnet/trainings/cmintern1/-/merge_requests/51)(on child branch 84-Bulk-operations -06-10-2026)
 - [Create a new merge request](https://gitlab.vteamslabs.com/dotnet/trainings/cmintern1/-/merge_requests/52)(on child branch 85-EF-Core-logging -06-10-2026)
 - [Create a new merge request](https://gitlab.vteamslabs.com/dotnet/trainings/cmintern1/-/merge_requests/53)(on child branch 111-RESTful-API-setup -07-10-2026)
+- [Create a new merge request](https://gitlab.vteamslabs.com/dotnet/trainings/cmintern1/-/merge_requests/54)(on child branch 113-External-service-integration -08-10-2026)
 
 
 ## Project Structure
