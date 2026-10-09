@@ -147,18 +147,18 @@ public class ProductsController : ControllerBase
         return Ok(product);
     }
 
-    [HttpGet("lazy/{id}")]
-    public async Task<IActionResult> GetProductWithLazyLoading(int id)
-    {
-        var product = await _productService.GetProductWithTenantLazyAsync(id);
+    //[HttpGet("lazy/{id}")]
+    //public async Task<IActionResult> GetProductWithLazyLoading(int id)
+    //{
+    //    var product = await _productService.GetProductWithTenantLazyAsync(id);
 
-        if (product is null)
-        {
-            return NotFound();
-        }
+    //    if (product is null)
+    //    {
+    //        return NotFound();
+    //    }
 
-        return Ok(product);
-    }
+    //    return Ok(product);
+    //}
 
     #region Bulk Actions
 

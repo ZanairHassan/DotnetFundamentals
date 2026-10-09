@@ -26,7 +26,7 @@ builder.Services.AddHttpContextAccessor();
 
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
 {
-    options.UseLazyLoadingProxies();
+    //options.UseLazyLoadingProxies();
 
     options.UseSqlServer(
         builder.Configuration.GetConnectionString("DB_Connection"));

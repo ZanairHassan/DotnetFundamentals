@@ -194,28 +194,28 @@ public class ProductService : IProductService
         return await query.FirstOrDefaultAsync();
     }
 
-    public async Task<ProductWithTenantResponse?> GetProductWithTenantLazyAsync(int id)
-    {
-        var product = await _context.Products.FirstOrDefaultAsync(p => p.Id == id);
+    //public async Task<ProductWithTenantResponse?> GetProductWithTenantLazyAsync(int id)
+    //{
+    //    var product = await _context.Products.FirstOrDefaultAsync(p => p.Id == id);
 
-        if (product is null)
-        {
-            return null;
-        }
+    //    if (product is null)
+    //    {
+    //        return null;
+    //    }
 
-        var tenant = product.Tenant;
+    //    var tenant = product.Tenant;
 
-        return new ProductWithTenantResponse
-        {
-            Id = product.Id,
-            Name = product.Name,
-            Price = product.Price,
-            StockQuantity = product.StockQuantity,
-            TenantId = product.TenantId,
-            TenantName = tenant.Name,
-            TenantKey = tenant.TenantKey
-        };
-    }
+    //    return new ProductWithTenantResponse
+    //    {
+    //        Id = product.Id,
+    //        Name = product.Name,
+    //        Price = product.Price,
+    //        StockQuantity = product.StockQuantity,
+    //        TenantId = product.TenantId,
+    //        TenantName = tenant.Name,
+    //        TenantKey = tenant.TenantKey
+    //    };
+    //}
 
     #region Bulk service actions
 
