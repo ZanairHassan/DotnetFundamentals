@@ -117,7 +117,9 @@ builder.Services.AddScoped<IMfaService, MfaService>();
 builder.Services.AddScoped<IProductService, ProductService>();
 builder.Services.AddScoped<ITenantContext, TenantContext>(); 
 builder.Services.AddScoped<ITenantService, TenantService>();
-builder.Services.AddScoped<IPaymentService, StripePaymentService>();
+builder.Services.AddScoped<IPaymentService, StripePaymentService>(); 
+builder.Services.AddScoped<IStudentService, StudentService>();
+builder.Services.AddScoped<ICourseService, CourseService>();
 #endregion
 var app = builder.Build();
 
