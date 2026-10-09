@@ -119,6 +119,36 @@ namespace AuthenticationAutherizationAPI.Migrations
                     b.ToTable("AspNetUsers", (string)null);
                 });
 
+            modelBuilder.Entity("AuthenticationAutherizationAPI.Models.Course", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("CourseType")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<int>("Credits")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Courses", (string)null);
+
+                    b.HasDiscriminator<string>("CourseType").HasValue("Course");
+
+                    b.UseTphMappingStrategy();
+                });
+
             modelBuilder.Entity("AuthenticationAutherizationAPI.Models.RefreshToken", b =>
                 {
                     b.Property<int>("Id")
@@ -153,6 +183,54 @@ namespace AuthenticationAutherizationAPI.Migrations
                     b.HasIndex("UserId");
 
                     b.ToTable("RefreshTokens");
+                });
+
+            modelBuilder.Entity("AuthenticationAutherizationAPI.Models.Student", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Email")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<string>("FullName")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Email")
+                        .IsUnique();
+
+                    b.ToTable("Students", (string)null);
+                });
+
+            modelBuilder.Entity("AuthenticationAutherizationAPI.Models.StudentCourse", b =>
+                {
+                    b.Property<int>("StudentId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("CourseId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("EnrolledAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<decimal?>("Grade")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("decimal(5,2)");
+
+                    b.HasKey("StudentId", "CourseId");
+
+                    b.HasIndex("CourseId");
+
+                    b.ToTable("StudentCourses", (string)null);
                 });
 
             modelBuilder.Entity("AuthenticationAutherizationAPI.Models.Tenant", b =>
@@ -324,6 +402,40 @@ namespace AuthenticationAutherizationAPI.Migrations
                     b.ToTable("Products");
                 });
 
+            modelBuilder.Entity("AuthenticationAutherizationAPI.Models.OnCampusCourse", b =>
+                {
+                    b.HasBaseType("AuthenticationAutherizationAPI.Models.Course");
+
+                    b.Property<string>("BuildingName")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("RoomNumber")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.HasDiscriminator().HasValue("OnCampus");
+                });
+
+            modelBuilder.Entity("AuthenticationAutherizationAPI.Models.OnlineCourse", b =>
+                {
+                    b.HasBaseType("AuthenticationAutherizationAPI.Models.Course");
+
+                    b.Property<string>("MeetingLink")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<string>("PlatformName")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.HasDiscriminator().HasValue("Online");
+                });
+
             modelBuilder.Entity("AuthenticationAutherizationAPI.Models.ApplicationUser", b =>
                 {
                     b.HasOne("AuthenticationAutherizationAPI.Models.Tenant", "Tenant")
@@ -344,6 +456,25 @@ namespace AuthenticationAutherizationAPI.Migrations
                         .IsRequired();
 
                     b.Navigation("User");
+                });
+
+            modelBuilder.Entity("AuthenticationAutherizationAPI.Models.StudentCourse", b =>
+                {
+                    b.HasOne("AuthenticationAutherizationAPI.Models.Course", "Course")
+                        .WithMany("StudentCourses")
+                        .HasForeignKey("CourseId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("AuthenticationAutherizationAPI.Models.Student", "Student")
+                        .WithMany("StudentCourses")
+                        .HasForeignKey("StudentId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Course");
+
+                    b.Navigation("Student");
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
@@ -406,6 +537,16 @@ namespace AuthenticationAutherizationAPI.Migrations
                         .IsRequired();
 
                     b.Navigation("Tenant");
+                });
+
+            modelBuilder.Entity("AuthenticationAutherizationAPI.Models.Course", b =>
+                {
+                    b.Navigation("StudentCourses");
+                });
+
+            modelBuilder.Entity("AuthenticationAutherizationAPI.Models.Student", b =>
+                {
+                    b.Navigation("StudentCourses");
                 });
 
             modelBuilder.Entity("AuthenticationAutherizationAPI.Models.Tenant", b =>
