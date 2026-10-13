@@ -367,6 +367,17 @@ Source Code Repository for Intern 1
 - Configured and validated SMTP email dispatch service (`IEmailSender`, `SmtpEmailSender`) with health check and dispatch endpoints.
 - Exposed RESTful endpoints in `PaymentsController` and `EmailsController` with API versioning (`api/v1/payments`, `api/v1/emails`).
 
+## 115. Complex relationships
+- Implemented DTOs and service interfaces for Student–Course relationships and Course inheritance using the existing project architecture.
+- Configured mappings for the many-to-many Student–Course relationship and TPH inheritance for OnlineCourse and OnCampusCourse in the applicationdatabasecontext.
+- Implemented StudentsController and CoursesController endpoints, aligned them with the project's API versioning and logging conventions.
+
+## 116. Stored procedures & raw SQL
+- Created and tested the sp_GetStudentsByCourse stored procedure to retrieve students with their course enrollment details and grades.
+- Integrated stored procedure execution using EF Core's Database.SqlQueryRaw<T>() and a dedicated StudentsByCourseResponse DTO.
+- Implemented a parameterized raw SQL query to retrieve students by email, with appropriate HTTP status codes and error logging.
+- Implemented the authorization on the students and courses controller to validate the user role and access to the endpoints.
+
 ## Collaborate with team
 
 - [Create a new merge request](https://gitlab.vteamslabs.com/dotnet/trainings/cmintern1/-/merge_requests/1)(on child branch 02---First-Console-Application -16-07-2026)
@@ -419,6 +430,8 @@ Source Code Repository for Intern 1
 - [Create a new merge request](https://gitlab.vteamslabs.com/dotnet/trainings/cmintern1/-/merge_requests/52)(on child branch 85-EF-Core-logging -06-10-2026)
 - [Create a new merge request](https://gitlab.vteamslabs.com/dotnet/trainings/cmintern1/-/merge_requests/53)(on child branch 111-RESTful-API-setup -07-10-2026)
 - [Create a new merge request](https://gitlab.vteamslabs.com/dotnet/trainings/cmintern1/-/merge_requests/54)(on child branch 113-External-service-integration -08-10-2026)
+- [Create a new merge request](https://gitlab.vteamslabs.com/dotnet/trainings/cmintern1/-/merge_requests/55)(on child branch 115-Complex-relationships -09-10-2026)
+- [Create a new merge request](https://gitlab.vteamslabs.com/dotnet/trainings/cmintern1/-/merge_requests/56)(on child branch 116-Stored-procedures-raw-SQL -13-10-2026)
 
 
 ## Project Structure
