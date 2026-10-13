@@ -378,6 +378,11 @@ Source Code Repository for Intern 1
 - Implemented a parameterized raw SQL query to retrieve students by email, with appropriate HTTP status codes and error logging.
 - Implemented the authorization on the students and courses controller to validate the user role and access to the endpoints.
 
+## 117. Caching strategies
+- Configured in-memory caching and SQL Server distributed caching using IMemoryCache and IDistributedCache.
+- Implemented tenant-specific caching for product retrieval with a 59-minute expiration to improve read performance and maintain tenant isolation.
+- Added cache invalidation after product updates and deletions, with purchase-related invalidation addressed to prevent stale product data.
+
 ## Collaborate with team
 
 - [Create a new merge request](https://gitlab.vteamslabs.com/dotnet/trainings/cmintern1/-/merge_requests/1)(on child branch 02---First-Console-Application -16-07-2026)
@@ -432,6 +437,7 @@ Source Code Repository for Intern 1
 - [Create a new merge request](https://gitlab.vteamslabs.com/dotnet/trainings/cmintern1/-/merge_requests/54)(on child branch 113-External-service-integration -08-10-2026)
 - [Create a new merge request](https://gitlab.vteamslabs.com/dotnet/trainings/cmintern1/-/merge_requests/55)(on child branch 115-Complex-relationships -09-10-2026)
 - [Create a new merge request](https://gitlab.vteamslabs.com/dotnet/trainings/cmintern1/-/merge_requests/56)(on child branch 116-Stored-procedures-raw-SQL -13-10-2026)
+- [Create a new merge request](https://gitlab.vteamslabs.com/dotnet/trainings/cmintern1/-/merge_requests/57)(on child branch 117-Caching-strategies -13-10-2026)
 
 
 ## Project Structure

@@ -38,6 +38,19 @@ builder.Services.AddDbContext<ApplicationDbContext>(options =>
     }
 });
 
+builder.Services.AddMemoryCache();
+
+builder.Services.AddDistributedSqlServerCache(options =>
+{
+    options.ConnectionString =
+        builder.Configuration.GetConnectionString("DB_Connection")
+        ?? throw new InvalidOperationException(
+            "DB_Connection connection string is missing.");
+
+    options.SchemaName = "dbo";
+    options.TableName = "CacheEntries";
+});
+
 builder.Services.AddApiVersioning(options =>
 {
     options.DefaultApiVersion = new ApiVersion(1, 0);

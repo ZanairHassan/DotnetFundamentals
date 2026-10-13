@@ -5,16 +5,26 @@ using AuthenticationAutherizationAPI.Services.Interfaces;
 using Azure.Core;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Internal;
+using Microsoft.Extensions.Caching.Distributed;
+using Microsoft.Extensions.Caching.Memory;
+using System.Text.Json;
 
 namespace AuthenticationAutherizationAPI.Services.Implementations;
 
 public class ProductService : IProductService
 {
     private readonly ApplicationDbContext _context;
+    private readonly IMemoryCache _memoryCache;
+    private readonly IDistributedCache _distributedCache;
+    private readonly ITenantContext _tenantContext;
+    private static readonly TimeSpan CacheDuration = TimeSpan.FromMinutes(59);
 
-    public ProductService(ApplicationDbContext context)
+    public ProductService(ApplicationDbContext context, IMemoryCache memoryCache, IDistributedCache distributedCache, ITenantContext tenantContext)
     {
         _context = context;
+        _memoryCache = memoryCache;
+        _distributedCache = distributedCache;
+        _tenantContext = tenantContext;
     }
 
     public async Task<IList<ProductResponse>> GetAllProductsAsync(int pageNumber, int pageSize)
@@ -30,14 +40,40 @@ public class ProductService : IProductService
                  Name = p.Name,
                  Price = p.Price,
                  StockQuantity = p.StockQuantity,
-                 TenantId = p.TenantId
+                 TenantId = p.TenantId,
+                 RowVersion=p.RowVersion
              });
 
         return await query.ToListAsync();
     }
     public async Task<ProductResponse?> GetProductByIdAsync(int id)
     {
-        var query = _context.Products
+        var tenantId = _tenantContext.TenantId;
+        var cacheKey = $"tenant:{tenantId}:product:{id}";
+
+        if (_memoryCache.TryGetValue(cacheKey, out ProductResponse? cachedProduct))
+        {
+            return cachedProduct;
+        }
+
+        var cachedJson = await _distributedCache.GetStringAsync(cacheKey);
+
+        if (!string.IsNullOrEmpty(cachedJson))
+        {
+            var distributedProduct = JsonSerializer.Deserialize<ProductResponse>(cachedJson);
+
+            if (distributedProduct is not null)
+            {
+                _memoryCache.Set(
+                    cacheKey,
+                    distributedProduct,
+                    CacheDuration);
+
+                return distributedProduct;
+            }
+        }
+
+        var product = await _context.Products
             .AsNoTracking()
             .Where(p => p.Id == id)
             .Select(p => new ProductResponse
@@ -46,10 +82,34 @@ public class ProductService : IProductService
                 Name = p.Name,
                 Price = p.Price,
                 StockQuantity = p.StockQuantity,
-                TenantId = p.TenantId
-            });
+                TenantId = p.TenantId,
+                RowVersion=p.RowVersion
+            })
+            .FirstOrDefaultAsync();
 
-        return await query.FirstOrDefaultAsync();
+        if (product is null)
+        {
+            return null;
+        }
+
+        _memoryCache.Set(
+            cacheKey,
+            product,
+            CacheDuration);
+
+        var cacheOptions = new DistributedCacheEntryOptions
+        {
+            AbsoluteExpirationRelativeToNow = CacheDuration
+        };
+
+        var json = JsonSerializer.Serialize(product);
+
+        await _distributedCache.SetStringAsync(
+            cacheKey,
+            json,
+            cacheOptions);
+
+        return product;
     }
 
     public async Task<Product?> CreateProductAsync(CreateProductRequest request)
@@ -79,40 +139,44 @@ public class ProductService : IProductService
 
     public async Task<Product?> UpdateProductAsync(int id, UpdateProductRequest request)
     {
-        var existingProduct = await _context.Products.FirstOrDefaultAsync(x => x.Id == id);
+        var product = await _context.Products.FirstOrDefaultAsync(p => p.Id == id);
 
-        if (existingProduct == null)
+        if (product is null)
         {
             return null;
         }
 
-        // Tell EF Core which version the client originally retrieved.
-        _context.Entry(existingProduct)
-            .Property(x => x.RowVersion)
+        _context.Entry(product)
+            .Property(p => p.RowVersion)
             .OriginalValue = request.RowVersion;
 
-        existingProduct.Name = request.Name;
-        existingProduct.Price = request.Price;
-        existingProduct.StockQuantity = request.StockQuantity;
-        existingProduct.UpdatedAt = DateTime.UtcNow;
+        product.Name = request.Name;
+        product.Price = request.Price;
+        product.StockQuantity = request.StockQuantity;
+        product.UpdatedAt = DateTime.UtcNow;
 
         await _context.SaveChangesAsync();
 
-        return existingProduct;
+        await InvalidateProductCacheAsync(product.TenantId, product.Id);
+
+        return product;
     }
 
     public async Task<bool> DeleteProductAsync(int id)
     {
         var product = await _context.Products.FirstOrDefaultAsync(x => x.Id == id);
 
-        if (product == null)
+        if (product is null)
         {
             return false;
         }
 
-        _context.Products.Remove(product);
+        var tenantId = product.TenantId;
 
+        _context.Products.Remove(product);
         await _context.SaveChangesAsync();
+
+        await InvalidateProductCacheAsync(tenantId, id);
 
         return true;
     }
@@ -194,31 +258,8 @@ public class ProductService : IProductService
         return await query.FirstOrDefaultAsync();
     }
 
-    //public async Task<ProductWithTenantResponse?> GetProductWithTenantLazyAsync(int id)
-    //{
-    //    var product = await _context.Products.FirstOrDefaultAsync(p => p.Id == id);
-
-    //    if (product is null)
-    //    {
-    //        return null;
-    //    }
-
-    //    var tenant = product.Tenant;
-
-    //    return new ProductWithTenantResponse
-    //    {
-    //        Id = product.Id,
-    //        Name = product.Name,
-    //        Price = product.Price,
-    //        StockQuantity = product.StockQuantity,
-    //        TenantId = product.TenantId,
-    //        TenantName = tenant.Name,
-    //        TenantKey = tenant.TenantKey
-    //    };
-    //}
 
     #region Bulk service actions
-
     public async Task<int> BulkCreateProductsAsync(IReadOnlyCollection<CreateProductRequest> requests)
     {
         if (requests.Count == 0)
@@ -294,4 +335,14 @@ public class ProductService : IProductService
     }
 
     #endregion
+
+    private async Task InvalidateProductCacheAsync(Guid tenantId, int productId)
+    {
+        var cacheKey = $"tenant:{tenantId}:product:{productId}";
+
+        _memoryCache.Remove(cacheKey);
+
+        await _distributedCache.RemoveAsync(cacheKey);
+    }
+
 }

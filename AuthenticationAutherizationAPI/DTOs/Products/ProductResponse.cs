@@ -11,4 +11,5 @@ public class ProductResponse
     public int StockQuantity { get; set; }
 
     public Guid TenantId { get; set; }
+    public byte[] RowVersion { get; set; } = Array.Empty<byte>();
 }
