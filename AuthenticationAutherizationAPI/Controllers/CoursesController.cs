@@ -7,7 +7,8 @@ namespace AuthenticationAutherizationAPI.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
-[AllowAnonymous]
+[Authorize(Policy = "AdminOnly")]
+
 public class CoursesController : ControllerBase
 {
     private readonly ICourseService _courseService;

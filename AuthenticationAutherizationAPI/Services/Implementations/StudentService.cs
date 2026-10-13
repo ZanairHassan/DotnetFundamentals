@@ -3,6 +3,7 @@ using AuthenticationAutherizationAPI.DTOs.Courses;
 using AuthenticationAutherizationAPI.DTOs.Students;
 using AuthenticationAutherizationAPI.Models;
 using AuthenticationAutherizationAPI.Services.Interfaces;
+using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 
 namespace AuthenticationAutherizationAPI.Services.Implementations;
@@ -178,6 +179,34 @@ public class StudentService : IStudentService
         await _context.SaveChangesAsync();
 
         return true;
+    }
+
+    public async Task<List<StudentsByCourseResponse>> GetStudentsByCourseAsync(int courseId)
+    {
+        var courseIdParameter = new SqlParameter("@CourseId", courseId);
+
+        var result = await _context.Database
+            .SqlQueryRaw<StudentsByCourseResponse>(
+                "EXEC dbo.sp_GetStudentsByCourse @CourseId",
+                courseIdParameter)
+            .ToListAsync();
+        return result;
+    }
+
+    public async Task<StudentResponse?> GetByEmailRawSqlAsync(string email)
+    {
+        var emailParameter = new SqlParameter("@Email", email.Trim());
+
+        var result = await _context.Database
+           .SqlQueryRaw<StudentResponse>(
+               """
+            SELECT Id, FullName, Email
+            FROM dbo.Students
+            WHERE Email = @Email
+            """,
+               emailParameter)
+           .FirstOrDefaultAsync();
+        return result;
     }
 
     private static StudentResponse MapStudent(Student student)

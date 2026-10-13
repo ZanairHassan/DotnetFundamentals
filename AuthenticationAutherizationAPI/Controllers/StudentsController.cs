@@ -1,5 +1,6 @@
 ﻿using AuthenticationAutherizationAPI.DTOs.Students;
 using AuthenticationAutherizationAPI.Services.Interfaces;
+using Castle.Core.Logging;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -7,14 +8,17 @@ namespace AuthenticationAutherizationAPI.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
-[AllowAnonymous]
+[Authorize(Policy = "AdminOnly")]
 public class StudentsController : ControllerBase
 {
     private readonly IStudentService _studentService;
 
-    public StudentsController(IStudentService studentService)
+    private readonly ILogger<StudentsController> _logger;
+
+    public StudentsController(IStudentService studentService, ILogger<StudentsController> logger)
     {
         _studentService = studentService;
+        _logger = logger;
     }
 
     [HttpPost("create")]
@@ -122,4 +126,63 @@ public class StudentsController : ControllerBase
 
         return NoContent();
     }
+
+    [HttpGet("getStudentsByCourseRawSql/{courseId:int}")]
+    public async Task<IActionResult> GetStudentsByCourseRawSql(int courseId)
+    {
+        try
+        {
+            var students = await _studentService.GetStudentsByCourseAsync(courseId);
+
+            return Ok(students);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error retrieving students for course {CourseId} using stored procedure", courseId);
+
+            return StatusCode(
+                StatusCodes.Status500InternalServerError,
+                new { message = "An error occurred while retrieving students." });
+        }
+    }
+
+
+    [HttpGet("GetByEmailFromQueryRawSql")]
+    public async Task<IActionResult> GetByEmailRawSql([FromQuery] string email)
+    {
+        try
+        {
+            if (string.IsNullOrWhiteSpace(email))
+            {
+                return BadRequest(new
+                {
+                    message = "Email is required."
+                });
+            }
+
+            var student = await _studentService.GetByEmailRawSqlAsync(email);
+
+            if (student is null)
+            {
+                return NotFound(new
+                {
+                    message = "Student not found."
+                });
+            }
+
+            return Ok(student);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error retrieving student by email using raw SQL.");
+
+            return StatusCode(
+                StatusCodes.Status500InternalServerError,
+                new
+                {
+                    message = "An error occurred while retrieving the student."
+                });
+        }
+    }
+
 }

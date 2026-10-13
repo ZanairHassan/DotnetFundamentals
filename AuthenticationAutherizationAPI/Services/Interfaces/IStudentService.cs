@@ -18,4 +18,8 @@ public interface IStudentService
     Task EnrollAsync(int studentId, int courseId);
 
     Task<bool> RemoveCourseAsync(int studentId, int courseId);
+
+    Task<List<StudentsByCourseResponse>> GetStudentsByCourseAsync(int courseId);
+
+    Task<StudentResponse?> GetByEmailRawSqlAsync(string email);
 }
