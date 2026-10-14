@@ -1,5 +1,6 @@
 using AuthenticationAutherizationAPI.Configuration;
 using AuthenticationAutherizationAPI.Data;
+using AuthenticationAutherizationAPI.Filters;
 using AuthenticationAutherizationAPI.Middlewares;
 using AuthenticationAutherizationAPI.Models;
 using AuthenticationAutherizationAPI.Repositories.Implementations;
@@ -16,7 +17,16 @@ using System.Text;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddControllers();
+builder.Services.AddControllers(options =>
+{
+    options.Filters.Add<ValidateModelFilter>();
+});
+
+builder.Services.Configure<ApiBehaviorOptions>(options =>
+{
+    options.SuppressModelStateInvalidFilter = true;
+});
+
 builder.Services.AddOpenApi();
 
 builder.Services.AddEndpointsApiExplorer();

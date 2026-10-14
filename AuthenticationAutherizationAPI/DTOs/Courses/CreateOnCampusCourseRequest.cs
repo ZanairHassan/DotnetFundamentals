@@ -1,11 +1,13 @@
-﻿using System.ComponentModel.DataAnnotations;
+﻿using AuthenticationAutherizationAPI.Validation;
+using System.ComponentModel.DataAnnotations;
 
 namespace AuthenticationAutherizationAPI.DTOs.Courses;
 
 public class CreateOnCampusCourseRequest
 {
-    [Required]
-    [StringLength(200)]
+    [Required(ErrorMessage = "Course title is required.")]
+    [NotWhitespace]
+    [StringLength(200, MinimumLength = 3)]
     public string Title { get; set; } = string.Empty;
 
     [Range(1, 100)]

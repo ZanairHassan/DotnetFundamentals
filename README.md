@@ -383,6 +383,11 @@ Source Code Repository for Intern 1
 - Implemented tenant-specific caching for product retrieval with a 59-minute expiration to improve read performance and maintain tenant isolation.
 - Added cache invalidation after product updates and deletions, with purchase-related invalidation addressed to prevent stale product data.
 
+## 118. Validation pipelines
+- Added Data Annotation validations to CreateOnCampusCourseRequest for required fields, string length, and credit range.
+- Implemented a custom NotWhitespaceAttribute and a reusable ValidateModelFilter to handle invalid model states with structured 400 Bad Request responses.
+- Registered the validation filter globally in Program.cs and tested valid and invalid course creation requests.
+
 ## Collaborate with team
 
 - [Create a new merge request](https://gitlab.vteamslabs.com/dotnet/trainings/cmintern1/-/merge_requests/1)(on child branch 02---First-Console-Application -16-07-2026)
@@ -438,6 +443,7 @@ Source Code Repository for Intern 1
 - [Create a new merge request](https://gitlab.vteamslabs.com/dotnet/trainings/cmintern1/-/merge_requests/55)(on child branch 115-Complex-relationships -09-10-2026)
 - [Create a new merge request](https://gitlab.vteamslabs.com/dotnet/trainings/cmintern1/-/merge_requests/56)(on child branch 116-Stored-procedures-raw-SQL -13-10-2026)
 - [Create a new merge request](https://gitlab.vteamslabs.com/dotnet/trainings/cmintern1/-/merge_requests/57)(on child branch 117-Caching-strategies -13-10-2026)
+- [Create a new merge request](https://gitlab.vteamslabs.com/dotnet/trainings/cmintern1/-/merge_requests/58)(on child branch 118-Validation-pipelines -14-10-2026)
 
 
 ## Project Structure
