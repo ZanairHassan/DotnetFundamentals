@@ -1,3 +1,4 @@
+using AuthenticationAutherizationAPI.DTOs.Common;
 using AuthenticationAutherizationAPI.DTOs.Users;
 using AuthenticationAutherizationAPI.Models;
 using AuthenticationAutherizationAPI.Services.Interfaces;
@@ -24,7 +25,14 @@ public class UsersController : ControllerBase
     {
         var users = await _userService.GetAllUsersAsync(pageNumber, pageSize);
 
-        return Ok(users);
+        var response = new ApiResponse<IReadOnlyList<UserResponse>>
+        {
+            Success = true,
+            Message = "Users retrieved successfully.",
+            Data = users
+        };
+
+        return Ok(response);
     }
 
     [HttpGet("{userId}")]
@@ -34,10 +42,10 @@ public class UsersController : ControllerBase
 
         if (user is null)
         {
-            return NotFound(new { Message = "User was not found." });
+            return NotFound(ApiResponse<UserResponse>.FailureResponse("User not found."));
         }
 
-        return Ok(user);
+        return Ok(ApiResponse<UserResponse>.SuccessResponse(user, "User retrieved successfully."));
     }
 
     [AllowAnonymous]

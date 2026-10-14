@@ -393,6 +393,11 @@ Source Code Repository for Intern 1
 - Added development-only diagnostic details, including the original exception message, exception type, source, method, file location, line and column numbers, and stack trace.
 - Improved production error handling by returning a generic error message while logging exceptions and retaining the trace ID for troubleshooting.
 
+## 120. Response formatting
+- Configured consistent camel-case JSON serialization in Program.cs.
+- Implemented the generic ApiResponse<T> wrapper for standardized success and error responses across endpoints.
+- Updated user and transaction endpoints to return consistent response structures with appropriate HTTP status codes.
+
 ## Collaborate with team
 
 - [Create a new merge request](https://gitlab.vteamslabs.com/dotnet/trainings/cmintern1/-/merge_requests/1)(on child branch 02---First-Console-Application -16-07-2026)
@@ -450,6 +455,7 @@ Source Code Repository for Intern 1
 - [Create a new merge request](https://gitlab.vteamslabs.com/dotnet/trainings/cmintern1/-/merge_requests/57)(on child branch 117-Caching-strategies -13-10-2026)
 - [Create a new merge request](https://gitlab.vteamslabs.com/dotnet/trainings/cmintern1/-/merge_requests/58)(on child branch 118-Validation-pipelines -14-10-2026)
 - [Create a new merge request](https://gitlab.vteamslabs.com/dotnet/trainings/cmintern1/-/merge_requests/59)(on child branch 119-API-error-handling -14-10-2026)
+- [Create a new merge request](https://gitlab.vteamslabs.com/dotnet/trainings/cmintern1/-/merge_requests/60)(on child branch 120-Response-formatting -14-10-2026)
 
 
 ## Project Structure

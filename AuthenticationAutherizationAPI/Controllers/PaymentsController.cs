@@ -1,3 +1,4 @@
+using AuthenticationAutherizationAPI.DTOs.Common;
 using AuthenticationAutherizationAPI.DTOs.Payments;
 using AuthenticationAutherizationAPI.Services.Interfaces;
 using Microsoft.AspNetCore.Authorization;
@@ -186,8 +187,16 @@ public class PaymentsController : ControllerBase
     {
         try
         {
-            var transactions = await _paymentService.GetTransactionsAsync();
-            return Ok(transactions);
+            IReadOnlyList<TransactionResponse> transactions = await _paymentService.GetTransactionsAsync();
+
+            var response = new ApiResponse<IReadOnlyList<TransactionResponse>>
+            {
+                Success = true,
+                Message = "Transactions retrieved successfully.",
+                Data = transactions
+            };
+
+            return Ok(response);
         }
         catch (StripeException ex)
         {
