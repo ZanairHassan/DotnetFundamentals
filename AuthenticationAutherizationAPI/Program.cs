@@ -54,6 +54,19 @@ builder.Services.AddDbContext<ApplicationDbContext>(options =>
     }
 });
 
+
+if (builder.Environment.IsDevelopment())
+{
+    builder.Services
+        .AddMiniProfiler(options =>
+        {
+            options.RouteBasePath = "/profiler";
+            options.ResultsAuthorize = _ => true;
+            options.ResultsListAuthorize = _ => true;
+        })
+        .AddEntityFramework();
+}
+
 builder.Services.AddMemoryCache();
 
 builder.Services.AddDistributedSqlServerCache(options =>
@@ -164,7 +177,10 @@ else
     app.MapOpenApi();
 }
 app.UseHttpsRedirection();
-
+if (app.Environment.IsDevelopment())
+{
+    app.UseMiniProfiler();
+}
 app.UseAuthentication();
 
 app.UseAuthorization();

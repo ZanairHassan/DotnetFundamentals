@@ -398,6 +398,10 @@ Source Code Repository for Intern 1
 - Implemented the generic ApiResponse<T> wrapper for standardized success and error responses across endpoints.
 - Updated user and transaction endpoints to return consistent response structures with appropriate HTTP status codes.
 
+## 123. Performance profiling
+- Integrated MiniProfiler with ASP.NET Core and EF Core to monitor API request execution times and database query performance in the Development environment.
+- Added custom profiling steps to the GetByIdAsync and GetCoursesAsync methods in StudentService to analyze execution timings, SQL query counts, and potential performance bottlenecks.
+
 ## Collaborate with team
 
 - [Create a new merge request](https://gitlab.vteamslabs.com/dotnet/trainings/cmintern1/-/merge_requests/1)(on child branch 02---First-Console-Application -16-07-2026)
@@ -456,6 +460,7 @@ Source Code Repository for Intern 1
 - [Create a new merge request](https://gitlab.vteamslabs.com/dotnet/trainings/cmintern1/-/merge_requests/58)(on child branch 118-Validation-pipelines -14-10-2026)
 - [Create a new merge request](https://gitlab.vteamslabs.com/dotnet/trainings/cmintern1/-/merge_requests/59)(on child branch 119-API-error-handling -14-10-2026)
 - [Create a new merge request](https://gitlab.vteamslabs.com/dotnet/trainings/cmintern1/-/merge_requests/60)(on child branch 120-Response-formatting -14-10-2026)
+- [Create a new merge request](https://gitlab.vteamslabs.com/dotnet/trainings/cmintern1/-/merge_requests/61)(on child branch 123-Performance-profiling -15-10-2026)
 
 
 ## Project Structure

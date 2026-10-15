@@ -5,6 +5,7 @@ using AuthenticationAutherizationAPI.Models;
 using AuthenticationAutherizationAPI.Services.Interfaces;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
+using StackExchange.Profiling;
 
 namespace AuthenticationAutherizationAPI.Services.Implementations;
 
@@ -45,6 +46,8 @@ public class StudentService : IStudentService
 
     public async Task<StudentResponse?> GetByIdAsync(int id)
     {
+        using var step = MiniProfiler.Current? .Step("StudentService.GetByIdAsync");
+
         var student = await _context.Students
             .AsNoTracking()
             .FirstOrDefaultAsync(s => s.Id == id);
@@ -86,26 +89,34 @@ public class StudentService : IStudentService
     public async Task<List<StudentCourseResponse>> GetCoursesAsync(
         int studentId)
     {
-        var studentExists = await _context.Students
-            .AnyAsync(s => s.Id == studentId);
+        using var step = MiniProfiler.Current? .Step("StudentService.GetCoursesAsync");
+
+        bool studentExists;
+
+        using (MiniProfiler.Current?.Step("Check student exists"))
+        {
+            studentExists = await _context.Students.AnyAsync(s => s.Id == studentId);
+        }
 
         if (!studentExists)
         {
             throw new KeyNotFoundException("Student not found.");
         }
 
+        using var enrollmentsStep = MiniProfiler.Current?.Step("Load student course enrollments");
+
         var enrollments = await _context.StudentCourses
-          .AsNoTracking()
-          .Where(sc => sc.StudentId == studentId)
-          .Select(sc => new
-          {
-              sc.CourseId,
-              CourseTitle = sc.Course.Title,
-              sc.EnrolledAt,
-              sc.Grade,
-              sc.Course
-          })
-          .ToListAsync();
+            .AsNoTracking()
+            .Where(sc => sc.StudentId == studentId)
+            .Select(sc => new
+            {
+                sc.CourseId,
+                CourseTitle = sc.Course.Title,
+                sc.EnrolledAt,
+                sc.Grade,
+                sc.Course
+            })
+            .ToListAsync();
 
         return enrollments.Select(sc => new StudentCourseResponse
         {
