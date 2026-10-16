@@ -9,10 +9,12 @@ using AuthenticationAutherizationAPI.Services.Implementations;
 using AuthenticationAutherizationAPI.Services.Interfaces;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
+using Prometheus;
 using System.Text;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -54,6 +56,7 @@ builder.Services.AddDbContext<ApplicationDbContext>(options =>
     }
 });
 
+builder.Services.AddHealthChecks();
 
 if (builder.Environment.IsDevelopment())
 {
@@ -61,7 +64,7 @@ if (builder.Environment.IsDevelopment())
         .AddMiniProfiler(options =>
         {
             options.RouteBasePath = "/profiler";
-            options.ResultsAuthorize = _ => true;
+            options.ResultsAuthorize = _ => true;   
             options.ResultsListAuthorize = _ => true;
         })
         .AddEntityFramework();
@@ -186,5 +189,17 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();
+
+app.MapHealthChecks("/health/live", new HealthCheckOptions
+{
+    Predicate = _ => false
+});
+
+app.MapHealthChecks("/health/ready", new HealthCheckOptions
+{
+    Predicate = check => check.Tags.Contains("ready")
+});
+
+app.MapMetrics();
 
 app.Run();
